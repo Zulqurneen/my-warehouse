@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Warehouse</title>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}
+body{margin:0;background:#f1f5f9;padding:10px;padding-bottom:80px}
+h1{text-align:center;color:#0f172a;font-size:22px;margin:8px 0}
+.card{background:#fff;padding:14px;border-radius:12px;margin-bottom:12px;box-shadow:0 2px 8px #0001}
+input,select{width:100%;padding:11px;margin:5px 0;border:1px solid #cbd5e1;border-radius:8px;font-size:15px}
+button{width:100%;padding:12px;border:0;border-radius:8px;background:#16a34a;color:#fff;font-size:16px;font-weight:bold;margin-top:5px;cursor:pointer}
+.b2{background:#2563eb}.b3{background:#dc2626}.b4{background:#f59e0b}.b5{background:#0f172a}.b6{background:#9333ea}
+table{width:100%;border-collapse:collapse;font-size:13px}
+td,th{border-bottom:1px solid #e2e8f0;padding:7px;text-align:left}
+.tabs{display:flex;gap:5px;margin-bottom:10px;flex-wrap:wrap}
+.tabs button{background:#e2e8f0;color:#000;padding:10px;font-size:13px;margin:0}
+.tabs button.active{background:#0f172a;color:#fff}
+.flex{display:flex;gap:8px;margin-bottom:10px}
+.flex div{flex:1;text-align:center;background:#fff;padding:10px;border-radius:10px;box-shadow:0 1px 4px #0001;font-size:12px}
+.flex b{font-size:16px;display:block}
+.small{font-size:12px;color:#64748b}
+.row{display:flex;gap:6px}.row>*{flex:1}
+</style>
+</head>
+<body>
+<h1>🏪 My Warehouse</h1>
+<div class="flex">
+<div><b id="tSale">0</b>Total Sale</div>
+<div><b id="tPur">0</b>Total Purchase</div>
+<div><b id="tCash">0</b>Cash</div>
+<div><b id="tProfit">0</b>Profit</div>
+</div>
+<div class="flex">
+<div><b id="tStock">0</b>Stock Items</div>
+<div><b id="tUdhaar">0</b>Udhaar Lena</div>
+<div><b id="tDena">0</b>Udhaar Dena</div>
+<div><b id="tCust">0</b>Customers</div>
+</div>
+<div class="tabs">
+<button onclick="show('sale')" id="b-sale" class="active">Sale</button>
+<button onclick="show('purchase')" id="b-purchase">Purchase</button>
+<button onclick="show('khata')" id="b-khata">Khata</button>
+<button onclick="show('stock')" id="b-stock">Stock</button>
+<button onclick="show('report')" id="b-report">Report</button>
+<button onclick="show('setting')" id="b-setting">Setting</button>
+</div>
+<div id="sale" class="card">
+<h3>🧾 New Sale - Bill</h3>
+<input id="sItem" placeholder="Item Name - Chini / Ghee / Chawal">
+<div class="row"><input id="sQty" type="number" placeholder="Qty"><input id="sPrice" type="number" placeholder="Price / Unit"></div>
+<input id="sCust" placeholder="Customer Name">
+<select id="sPay"><option value="Cash">Cash</option><option value="Udhaar">Udhaar</option><option value="Bank">Bank / JazzCash</option></select>
+<input id="sDisc" type="number" placeholder="Discount (0)">
+<button onclick="addSale()">Sale Save Karein</button>
+<button class="b6" onclick="printBill()">Bill Print / Share</button>
+</div>
+<div id="purchase" class="card" style="display:none">
+<h3>📦 New Purchase</h3>
+<input id="pItem" placeholder="Item Name">
+<div class="row"><input id="pQty" type="number" placeholder="Qty"><input id="pPrice" type="number" placeholder="Buy Price"></div>
+<input id="pSupp" placeholder="Supplier Name">
+<button class="b2" onclick="addPurchase()">Purchase Save Karein</button>
+</div>
+<div id="khata" class="card" style="display:none">
+<h3>📒 Khata / Udhaar</h3>
+<input id="kName" placeholder="Customer / Supplier Name">
+<input id="kAmt" type="number" placeholder="Amount">
+<select id="kType"><option value="Udhaar">Udhaar Diya - Laina Hai</option><option value="Jama">Paise Jama Hue - Wapas Mile</option><option value="Dena">Humain Dena Hai</option><option value="DiyaWapas">Hum Ne Wapas Diya</option></select>
+<input id="kNote" placeholder="Note - Kab tak?">
+<button class="b4" onclick="addKhata()">Khata Save Karein</button>
+</div>
+<div id="stock" class="card" style="display:none">
+<h3>📊 Stock List - Auto</h3>
+<p class="small">Purchase se stock barhta hai, Sale se kam hota hai.</p>
+<table><thead><tr><th>Item</th><th>Qty</th><th>Last Price</th><th>Value</th></tr></thead><tbody id="stockList"></tbody></table>
+<div class="row"><input id="lowLimit" type="number" placeholder="Low Stock Alert - 10"><button class="b5" onclick="setLow()">Set Alert</button></div>
+<p id="lowMsg" style="color:#dc2626;font-weight:bold"></p>
+</div>
+<div id="report" class="card" style="display:none">
+<h3>📈 Daily / Monthly Report</h3>
+<input type="date" id="repDate">
+<button class="b2" onclick="makeReport()">Report Dekhein</button>
+<p id="repOut"></p>
+<button class="b6" onclick="exportData()">Backup - WhatsApp Par Bhejein</button>
+<button onclick="downloadCSV()">CSV Download</button>
+</div>
+<div id="setting" class="card" style="display:none">
+<h3>⚙️ Setting</h3>
+<input id="shopName" placeholder="Shop Name">
+<input id="shopPhone" placeholder="Shop Phone">
+<button class="b5" onclick="saveShop()">Shop Name Save</button>
+<p class="small">Search:</p><input id="searchBox" placeholder="Search Item / Customer" oninput="render()">
+<button class="b3" onclick="clearAll()">Sab Data Delete</button>
+</div>
+<div class="card">
+<h3>🧾 Record / History</h3>
+<table><thead><tr><th>Type</th><th>Detail</th><th>Amount</th><th></th></tr></thead><tbody id="list"></tbody></table>
+</div>
+<script>
+let data=JSON.parse(localStorage.getItem('mw2')||'[]');
+let shop=JSON.parse(localStorage.getItem('mwShop')||'{"name":"My Warehouse","phone":""}');
+let low=localStorage.getItem('mwLow')||10;
+document.getElementById('shopName').value=shop.name;
+document.getElementById('shopPhone').value=shop.phone;
+document.getElementById('lowLimit').value=low;
+function save(){localStorage.setItem('mw2',JSON.stringify(data));render();}
+function show(t){['sale','purchase','khata','stock','report','setting'].forEach(x=>{document.getElementById(x).style.display=x==t?'block':'none';document.getElementById('b-'+x).className=x==t?'active':''});}
+function addSale(){let it=sItem.value.trim(),q=+sQty.value,p=+sPrice.value,c=sCust.value.trim()||'Walk-in',pay=sPay.value,d=+sDisc.value||0;if(!it||!q||!p)return alert('Pura likhein');let total=q*p-d;data.push({type:'Sale',detail:it+' x '+q+' - '+c+' ('+pay+')',amt:total,item:it,qty:q,price:p,cust:c,pay:pay,date:new Date().toISOString().slice(0,10)});sItem.value=sQty.value=sPrice.value=sCust.value=sDisc.value='';save();alert('Sale Save Ho Gai: '+total);}
+function addPurchase(){let it=pItem.value.trim(),q=+pQty.value,p=+pPrice.value,s=pSupp.value.trim();if(!it||!q||!p)return alert('Pura likhein');data.push({type:'Purchase',detail:it+' x '+q+' - '+s,amt:q*p,item:it,qty:q,price:p,cust:s,date:new Date().toISOString().slice(0,10)});pItem.value=pQty.value=pPrice.value=pSupp.value='';save();}
+function addKhata(){let n=kName.value.trim(),a=+kAmt.value,t=kType.value,note=kNote.value;if(!n||!a)return alert('Pura likhein');data.push({type:t,detail:n+' - '+note,amt:a,cust:n,date:new Date().toISOString().slice(0,10)});kName.value=kAmt.value=kNote.value='';save();}
+function setLow(){low=lowLimit.value||10;localStorage.setItem('mwLow',low);render();alert('Alert Set: '+low);}
+function saveShop(){shop={name:shopName.value||'My Warehouse',phone:shopPhone.value};localStorage.setItem('mwShop',JSON.stringify(shop));alert('Shop Save Ho Gai');}
+function clearAll(){if(confirm('Pakka sab delete karna hai?')){data=[];save();}}
+function del(i){data.splice(i,1);save();}
+function makeReport(){let d=repDate.value||new Date().toISOString().slice(0,10);let f=data.filter(x=>x.date==d);let s=f.filter(x=>x.type=='Sale').reduce((a,b)=>a+b.amt,0);let p=f.filter(x=>x.type=='Purchase').reduce((a,b)=>a+b.amt,0);document.getElementById('repOut').innerHTML='Date: '+d+'<br>Sale: '+s+'<br>Purchase: '+p+'<br>Profit: '+(s-p)+'<br>Total Entry: '+f.length;}
+function exportData(){let txt=shop.name+'\n'+data.map(d=>d.date+' | '+d.type+' | '+d.detail+' | '+d.amt).join('\n');let w=window.open('https://wa.me/?text='+encodeURIComponent(txt));}
+function downloadCSV(){let csv='Type,Detail,Amount,Date\n'+data.map(d=>d.type+','+d.detail.replace(/,/g,' ')+','+d.amt+','+d.date).join('\n');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='warehouse.csv';a.click();}
+function printBill(){let last=data.slice().reverse().find(d=>d.type=='Sale');if(!last)return alert('Pehle Sale karein');let w=window.open('');w.document.write('<h2>'+shop.name+'</h2><p>'+shop.phone+'</p><p>'+last.detail+'<br>Amount: '+last.amt+'</p><p>Shukriya!</p>');w.print();}
+function render(){
+let search=(document.getElementById('searchBox')?.value||'').toLowerCase();
+let s=0,p=0,ud=0,den=0,jama=0;let stock={};let custs=new Set();
+let html='';
+data.slice().reverse().forEach((d,idx)=>{
+let realIdx=data.length-1-idx;
+if(search && !d.detail.toLowerCase().includes(search)) return;
+html+='<tr><td>'+d.type+'</td><td>'+d.detail+'<br><span class="small">'+(d.date||'')+'</span></td><td>'+d.amt+'</td><td><button style="width:auto;padding:5px 8px;background:#dc2626" onclick="del('+realIdx+')">X</button></td></tr>';
+});
+document.getElementById('list').innerHTML=html;
+data.forEach(d=>{
+if(d.type=='Sale'){s+=d.amt;if(d.pay=='Udhaar')ud+=d.amt; if(d.item){stock[d.item]=(stock[d.item]||{qty:0,price:0});stock[d.item].qty-=d.qty;stock[d.item].price=d.price;}}
+if(d.type=='Purchase'){p+=d.amt;if(d.item){stock[d.item]=(stock[d.item]||{qty:0,price:0});stock[d.item].qty+=d.qty;stock[d.item].price=d.price;}}
+if(d.type=='Udhaar')ud+=d.amt; if(d.type=='Jama')jama+=d.amt; if(d.type=='Dena')den+=d.amt; if(d.type=='DiyaWapas')den-=d.amt;
+if(d.cust)custs.add(d.cust);
+});
+let sHtml='';let lowMsg=[];
+for(let k in stock){sHtml+='<tr><td>'+k+'</td><td>'+stock[k].qty+'</td><td>'+stock[k].price+'</td><td>'+(stock[k].qty*stock[k].price)+'</td></tr>'; if(stock[k].qty<=low)lowMsg.push(k+' Low Hai ('+stock[k].qty+')');}
+document.getElementById('stockList').innerHTML=sHtml||'<tr><td colspan=4>No Stock</td></tr>';
+document.getElementById('lowMsg').innerText=lowMsg.join(' , ');
+document.getElementById('tSale').innerText=s;
+document.getElementById('tPur').innerText=p;
+document.getElementById('tCash').innerText=s-p+jama;
+document.getElementById('tProfit').innerText=s-p;
+document.getElementById('tStock').innerText=Object.keys(stock).length;
+document.getElementById('tUdhaar').innerText=ud-jama;
+document.getElementById('tDena').innerText=den;
+document.getElementById('tCust').innerText=custs.size;
+}
+render();
+</script>
+</body>
+  </html>
